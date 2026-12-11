@@ -1,12 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
-interface GalleryImage {
-  thumbnailUrl: string;
-  fullUrl: string;
-  caption: string;
-}
+import { useState } from 'react';
+import type { PhotoItem } from '@/lib/photos';
 
 interface ViewerState {
   isOpen: boolean;
@@ -14,51 +9,13 @@ interface ViewerState {
   caption: string;
 }
 
-export default function PhotoGallery() {
-  const [imageUrls, setImageUrls] = useState<GalleryImage[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+export default function PhotoGallery({ photos }: { photos: PhotoItem[] }) {
   const [viewer, setViewer] = useState<ViewerState>({ isOpen: false, imageUrl: null, caption: '' });
 
-  useEffect(() => {
-    const loadImages = async () => {
-      setIsLoading(true);
-      setError(null);
+  if (photos.length === 0) return <div className="text-center py-16 text-lg text-gray-500">No images found.</div>;
 
-      try {
-        const photoModules = import.meta.glob('../photos/*.{jpg,jpeg,png,webp,gif}', { eager: true }) as Record<string, { default: string }>;
-        const thumbnailModules = import.meta.glob('../thumbnails/*.{jpg,jpeg,png,webp,gif}', { eager: true }) as Record<string, { default: string }>;
-
-        const loadedUrls: GalleryImage[] = Object.keys(photoModules).map((path) => {
-          const filename = path.split('/').pop() ?? '';
-          const thumbnailPath = path.replace('/photos/', '/thumbnails/');
-          const matchingThumbnail = thumbnailModules[thumbnailPath] ?? thumbnailModules[thumbnailPath.replace(/\.(jpg|jpeg|png|webp|gif)$/i, '.jpg')] ?? null;
-
-          return {
-            thumbnailUrl: matchingThumbnail?.default ?? photoModules[path].default,
-            fullUrl: photoModules[path].default,
-            caption: filename.split('.').slice(0, -1).join('.') ?? 'Image',
-          };
-        });
-
-        setImageUrls(loadedUrls);
-      } catch (err) {
-        console.error('Error discovering images:', err);
-        setError('Failed to load gallery configuration.');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    void loadImages();
-  }, []);
-
-  if (isLoading) return <div className="text-center py-16 text-lg text-gray-600">Loading Gallery...</div>;
-  if (error) return <div className="text-center py-16 text-lg text-red-600">{error}</div>;
-  if (imageUrls.length === 0 && !isLoading) return <div className="text-center py-16 text-lg text-gray-500">No images found.</div>;
-
-  const openViewer = (image: GalleryImage) => {
-    setViewer({ isOpen: true, imageUrl: image.fullUrl, caption: image.caption });
+  const openViewer = (image: PhotoItem) => {
+    setViewer({ isOpen: true, imageUrl: image.src, caption: image.name });
   };
 
   const closeViewer = () => {
@@ -70,16 +27,16 @@ export default function PhotoGallery() {
       <div id="photo" className="max-w-screen-2xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
         <h1 className="text-4xl font-bold text-center text-[#001b5e] mb-10">Photo Gallery</h1>
         <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
-          {imageUrls.map((imgData, index) => (
+          {photos.map((imgData, index) => (
             <button
-              key={`${imgData.caption}-${index}`}
+              key={`${imgData.name}-${index}`}
               type="button"
               onClick={() => openViewer(imgData)}
               className="group mb-4 block w-full overflow-hidden rounded-xl bg-gray-100 text-left shadow-md transition duration-200 hover:shadow-xl"
             >
               <img
-                src={imgData.thumbnailUrl}
-                alt={imgData.caption || `Gallery image ${index + 1}`}
+                src={imgData.thumb}
+                alt={imgData.name || `Gallery image ${index + 1}`}
                 loading="lazy"
                 className="block w-full h-auto object-cover transition-transform duration-300 ease-in-out group-hover:scale-105"
               />

@@ -1,3 +1,5 @@
+'use client';
+
 import {TypeAnimation} from 'react-type-animation'
 import {FaGithub, FaInstagram} from 'react-icons/fa'
 

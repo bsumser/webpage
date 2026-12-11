@@ -1,10 +1,10 @@
-'use client';
 import Sidenav from '@/components/layout/Sidenav';
 import Crossword from '@/components/puzzles/Crossword';
 import Main from '@/components/layout/Main';
 import Work from '@/components/layout/Work';
 import Projects from '@/components/projects/Projects';
 import Photo from '@/components/photo/Photo';
+import { getPhotos } from '@/lib/photos';
 
 export default function Landing() {
   return (
@@ -13,7 +13,7 @@ export default function Landing() {
       <Main />
       <Work />
       <Projects />
-      <Photo />
+      <Photo photos={getPhotos()} />
     </div>
   );
 }
